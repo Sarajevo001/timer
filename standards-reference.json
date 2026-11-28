@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "standards": [
+    {
+      "id": "management",
+      "repository": "Sarajevo001/xo-code-busters",
+      "path": "standards/management.md",
+      "version": "1.3.0",
+      "commit": "823c82dda96d2d9478b9c663d28d6a2e6eb47646"
+    },
+    {
+      "id": "operations",
+      "repository": "Sarajevo001/xo-code-busters",
+      "path": "standards/operations.md",
+      "version": "1.5.0",
+      "commit": "a9f5f0da90c5dc0f783e2b9e8ca5e90008c2f767"
+    },
+    {
+      "id": "common",
+      "repository": "Sarajevo001/xo-code-busters",
+      "path": "standards/common.md",
+      "version": "1.11.0",
+      "commit": "d33195ca0d3762879576dee71a0f9658d515c636"
+    },
+    {
+      "id": "javascript",
+      "repository": "Sarajevo001/xo-code-busters",
+      "path": "standards/languages/javascript.md",
+      "version": "1.7.0",
+      "commit": "2857bb4017c2f68517c36c0bc94530ab1284b7ad"
+    },
+    {
+      "id": "ci-testing",
+      "repository": "Sarajevo001/xo-code-busters",
+      "path": "standards/ci-testing.md",
+      "version": "1.0.0",
+      "commit": "2d94a7ece22fbf9106e4f8651fabfcc27f7992bd"
+    }
+  ]
+}
