@@ -21,7 +21,7 @@ test('140 minutes, boundaries, pause, resume and reset', () => {
 });
 test('invalid input and transition', () => {
   assert.throws(() => validateSchedule([]));
-  assert.throws(() => validateSchedule([{name: 'A', minutes: 6}]));
+  assert.throws(() => validateSchedule([{name: 'A', minutes: 1.5}]));
   assert.throws(() => validateSchedule([{name: '', minutes: 5}]));
   const timer = new Timer([{name: 'A', minutes: 5}], () => 0);
   assert.throws(() => timer.pause());
@@ -69,4 +69,13 @@ test('live schedule preserves elapsed and protects completed and running segment
   now += 840000;
   assert.equal(timer.tick().elapsed, 1200000);
   assert.equal(timer.state, 'finished');
+});
+
+test('one minute precision and invalid values', () => {
+  for (const minutes of [1, 7, 13, 140]) {
+    validateSchedule([{name: 'A', minutes}]);
+  }
+  for (const minutes of [0, -1, 1.5, NaN, '7', 'ABC']) {
+    assert.throws(() => validateSchedule([{name: 'A', minutes}]));
+  }
 });
