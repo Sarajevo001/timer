@@ -1,5 +1,5 @@
 import {Timer, validateSchedule} from './timer.mjs';
-const elements = Object.fromEntries(['status', 'segment', 'countdown', 'elapsed', 'total', 'progress', 'start', 'pause', 'reset', 'sound', 'schedule', 'add', 'save'].map(id => [id, document.getElementById(id)]));
+const elements = Object.fromEntries(['status', 'segment', 'countdown', 'elapsed', 'total', 'progress', 'start', 'pause', 'reset', 'sound', 'schedule', 'add'].map(id => [id, document.getElementById(id)]));
 const key = 'xo-timer-schedule-v1';
 let schedule = [{name: 'メイン', minutes: 140}];
 let audio = null;
@@ -31,9 +31,9 @@ function addRow(segment) {
   name.setAttribute('aria-label', '区間名');
   const minutes = document.createElement('input');
   minutes.type = 'number';
-  minutes.min = '5';
+  minutes.min = '1';
   minutes.max = '1440';
-  minutes.step = '5';
+  minutes.step = '1';
   minutes.value = String(segment.minutes);
   minutes.setAttribute('aria-label', '分');
   const remove = document.createElement('button');
@@ -41,10 +41,13 @@ function addRow(segment) {
   remove.addEventListener('click', () => {
     if (remove.disabled === false) {
       row.remove();
+      applyEdit();
     }
   });
   const state = document.createElement('span');
   state.className = 'entry-state';
+  name.addEventListener('change', applyEdit);
+  minutes.addEventListener('change', applyEdit);
   row.append(name, minutes, remove, state);
   elements.schedule.append(row);
 }
@@ -130,7 +133,6 @@ function render(snapshot) {
   const locked = starting === true || finished;
   elements.reset.disabled = starting;
   elements.add.disabled = locked;
-  elements.save.disabled = locked;
   for (const [index, row] of Array.from(elements.schedule.children).entries()) {
     const completed = timer.state !== 'ready' && index < snapshot.index;
     const current = timer.state !== 'ready' && index === snapshot.index;
@@ -145,6 +147,18 @@ function render(snapshot) {
     alarm();
   }
 }
+function applyEdit() {
+  try {
+    save();
+  } catch (error) {
+    report(error);
+    elements.schedule.replaceChildren();
+    for (const segment of timer.schedule) {
+      addRow(segment);
+    }
+    render(timer.tick());
+  }
+}
 function save() {
   const next = Array.from(elements.schedule.children, row => ({name: row.children[0].value.trim(), minutes: Number(row.children[1].value)}));
   validateSchedule(next);
@@ -156,25 +170,16 @@ function save() {
     report(error);
   }
   schedule = next;
-  return snapshot;
+  render(snapshot);
 }
 elements.add.addEventListener('click', () => {
-  addRow({name: '', minutes: 5});
-  render(timer.tick());
-});
-elements.save.addEventListener('click', () => {
-  try {
-    render(save());
-    elements.status.textContent = '保存しました';
-  } catch (error) {
-    report(error);
-  }
+  addRow({name: '新しい区間', minutes: 5});
+  applyEdit();
 });
 elements.start.addEventListener('click', async () => {
   starting = true;
   render(timer.tick());
   try {
-    render(save());
     await enableAudio();
     timer.start();
   } catch (error) {
