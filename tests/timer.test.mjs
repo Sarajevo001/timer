@@ -26,3 +26,26 @@ test('invalid input and transition', () => {
   const timer = new Timer([{name: 'A', minutes: 5}], () => 0);
   assert.throws(() => timer.pause());
 });
+
+test('all 28 five-minute boundaries and color progress', () => {
+  let now = 0;
+  const timer = new Timer(Array.from({length: 28}, (_, i) => ({name: String(i), minutes: 5})), () => now);
+  timer.start();
+  for (let i = 0; i < 28; i++) {
+    now = i * 300000 + 150000;
+    assert.equal(timer.tick().progress, 0.5);
+    now = (i + 1) * 300000;
+    assert.equal(timer.tick().crossed, 1);
+    assert.equal(timer.tick().crossed, 0);
+  }
+  assert.equal(timer.state, 'finished');
+});
+test('late tick and total limit', () => {
+  let now = 0;
+  const timer = new Timer([{name: 'A', minutes: 5}, {name: 'B', minutes: 5}], () => now);
+  timer.start();
+  now = 700000;
+  assert.equal(timer.tick().crossed, 2);
+  assert.equal(timer.tick().elapsed, 600000);
+  assert.throws(() => validateSchedule([{name: 'A', minutes: 1440}, {name: 'B', minutes: 5}]));
+});
