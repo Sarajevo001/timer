@@ -4,6 +4,8 @@ const key = 'xo-timer-schedule-v1';
 let schedule = [{name: 'メイン', minutes: 140}];
 let audio = null;
 let timer;
+let starting = false;
+let activeAlarm = null;
 function report(error) {
   elements.status.textContent = error.message;
 }
@@ -55,7 +57,18 @@ function alarm() {
   if (audio === null || audio.state !== 'running') {
     throw new Error('アラームを再生できません');
   }
+  if (activeAlarm !== null) {
+    activeAlarm.stop();
+  }
   const oscillator = audio.createOscillator();
+  activeAlarm = oscillator;
+  oscillator.onended = () => {
+    if (activeAlarm === oscillator) {
+      activeAlarm = null;
+    }
+    oscillator.disconnect();
+    gain.disconnect();
+  };
   const gain = audio.createGain();
   oscillator.frequency.value = 660;
   gain.gain.value = 0.12;
@@ -71,10 +84,11 @@ function render(snapshot) {
   elements.total.textContent = formatTime(timer.total - snapshot.elapsed);
   elements.progress.value = snapshot.elapsed / timer.total;
   document.querySelector('.clock').style.borderColor = 'hsl(' + (120 * (1 - snapshot.progress)) + ' 80% 55%)';
-  elements.start.disabled = timer.state === 'running' || finished;
+  elements.start.disabled = starting === true || timer.state === 'running' || finished;
   elements.start.textContent = timer.state === 'paused' ? '再開' : 'スタート';
   elements.pause.disabled = timer.state !== 'running';
-  const locked = timer.state !== 'ready';
+  const locked = starting === true || timer.state !== 'ready';
+  elements.reset.disabled = starting;
   elements.add.disabled = locked;
   elements.save.disabled = locked;
   for (const control of elements.schedule.querySelectorAll('input, button')) {
@@ -87,7 +101,11 @@ function render(snapshot) {
 function save() {
   const next = Array.from(elements.schedule.children, row => ({name: row.children[0].value.trim(), minutes: Number(row.children[1].value)}));
   validateSchedule(next);
-  localStorage.setItem(key, JSON.stringify(next));
+  try {
+    localStorage.setItem(key, JSON.stringify(next));
+  } catch (error) {
+    report(error);
+  }
   schedule = next;
   timer = new Timer(schedule, () => performance.now());
 }
@@ -102,16 +120,18 @@ elements.save.addEventListener('click', () => {
   }
 });
 elements.start.addEventListener('click', async () => {
-  elements.start.disabled = true;
+  starting = true;
+  render(timer.tick());
   try {
     if (timer.state === 'ready') {
       save();
     }
     await enableAudio();
     timer.start();
-    render(timer.tick());
   } catch (error) {
     report(error);
+  } finally {
+    starting = false;
     render(timer.tick());
   }
 });
@@ -123,6 +143,10 @@ elements.pause.addEventListener('click', () => {
   }
 });
 elements.reset.addEventListener('click', () => {
+  if (activeAlarm !== null) {
+    activeAlarm.stop();
+    activeAlarm = null;
+  }
   timer.reset();
   render(timer.tick());
 });
