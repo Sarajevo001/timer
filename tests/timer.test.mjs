@@ -79,3 +79,21 @@ test('one minute precision and invalid values', () => {
     assert.throws(() => validateSchedule([{name: 'A', minutes}]));
   }
 });
+
+test('paused edit recalculates remaining and resumes without resetting', () => {
+  let now = 0;
+  const timer = new Timer([{name: 'A', minutes: 7}, {name: 'B', minutes: 13}], () => now);
+  timer.start();
+  now = 120000;
+  timer.pause();
+  const snapshot = timer.replaceSchedule([{name: 'A', minutes: 9}, {name: 'B', minutes: 11}]);
+  assert.equal(snapshot.elapsed, 120000);
+  assert.equal(snapshot.remaining, 420000);
+  assert.equal(timer.total - snapshot.elapsed, 1080000);
+  timer.replaceSchedule([{name: 'A', minutes: 9}, {name: 'B', minutes: 14}]);
+  assert.equal(timer.total - timer.tick().elapsed, 1260000);
+  timer.start();
+  now += 60000;
+  assert.equal(timer.tick().elapsed, 180000);
+  assert.equal(timer.state, 'running');
+});
