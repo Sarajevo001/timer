@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #101827; color: #eef3fa; font: 16px system-ui, sans-serif; }
+main { max-width: 760px; margin: auto; padding: 24px; }
+h1 { font-size: 1.5rem; }
+.clock { text-align: center; border: 5px solid #48c78e; border-radius: 24px; padding: 24px; background: #192538; }
+#countdown { font-size: clamp(64px, 15vw, 120px); font-variant-numeric: tabular-nums; }
+progress { width: 100%; accent-color: #48c78e; }
+nav, .entry { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+button, input { font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #65758b; }
+button { cursor: pointer; background: #e4edf9; color: #142034; }
+button:disabled { opacity: .45; cursor: default; }
+.entry input:first-child { flex: 1; min-width: 100px; }
+.entry input[type=number] { width: 90px; }
+#status { color: #ffce78; min-height: 1.5em; }
