@@ -144,7 +144,11 @@ function render(snapshot) {
     row.dataset.state = completed ? 'completed' : current ? 'current' : 'future';
   }
   if (snapshot.crossed > 0) {
-    alarm();
+    try {
+      alarm();
+    } catch (error) {
+      report(error);
+    }
   }
 }
 function applyEdit() {
@@ -164,6 +168,7 @@ function save() {
   validateSchedule(next);
   render(timer.tick());
   const snapshot = timer.replaceSchedule(next);
+  elements.status.textContent = '';
   try {
     localStorage.setItem(key, JSON.stringify(next));
   } catch (error) {
@@ -180,7 +185,11 @@ elements.start.addEventListener('click', async () => {
   starting = true;
   render(timer.tick());
   try {
-    await enableAudio();
+    try {
+      await enableAudio();
+    } catch (error) {
+      report(error);
+    }
     timer.start();
   } catch (error) {
     report(error);
