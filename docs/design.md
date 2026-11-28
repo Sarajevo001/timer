@@ -7,3 +7,6 @@ Timer は時刻注入による計測・遷移を担当し、app は DOM・音声
 
 ## Live schedule revision
 Completed segments are immutable; running segment is editable only while paused, and cannot be deleted. Future segments can be edited, added or removed. Save applies changes without resetting elapsed time. Resume applies pending edits. Elapsed display excludes pauses. Alarm uses three Web Audio pulses followed by Japanese browser speech synthesis, with an eight-second speech timeout. Browser voice availability and actual playback require manual verification.
+
+## Automatic schedule updates
+This revision supersedes five-minute increments and manual saving: positive integer minutes, change-event validation, automatic persistence and immediate remaining-time recalculation. Invalid edits restore the committed schedule. Start and resume do not save settings.
