@@ -19,6 +19,33 @@ export class Timer {
     this.total = this.schedule.reduce((sum, segment) => sum + segment.minutes * 60000, 0);
     this.reset();
   }
+  replaceSchedule(next) {
+    validateSchedule(next);
+    const snapshot = this.tick();
+    if (this.state === 'finished') {
+      throw new Error('終了後はリセットしてください');
+    }
+    const locked = this.state === 'ready' ? 0 : snapshot.index + (this.state === 'running' ? 1 : 0);
+    for (let i = 0; i < locked; i++) {
+      if (next[i] === undefined || next[i].name !== this.schedule[i].name || next[i].minutes !== this.schedule[i].minutes) {
+        throw new Error('編集できない区間が変更されています');
+      }
+    }
+    if (this.state === 'paused') {
+      if (next[snapshot.index] === undefined) {
+        throw new Error('進行中の区間は削除できません');
+      }
+      const end = next.slice(0, snapshot.index + 1).reduce((sum, segment) => sum + segment.minutes * 60000, 0);
+      if (end <= snapshot.elapsed) {
+        throw new Error('進行中の区間は経過時間より長くしてください');
+      }
+    }
+    this.schedule = next.map(segment => Object.freeze({...segment}));
+    this.total = this.schedule.reduce((sum, segment) => sum + segment.minutes * 60000, 0);
+    const updated = this.tick();
+    updated.crossed += snapshot.crossed;
+    return updated;
+  }
   reset() {
     this.state = 'ready';
     this.elapsed = 0;
