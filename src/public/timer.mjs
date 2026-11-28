@@ -3,8 +3,8 @@ export function validateSchedule(schedule) {
     throw new Error('区間を設定してください');
   }
   for (const segment of schedule) {
-    if (segment === null || typeof segment !== 'object' || typeof segment.name !== 'string' || segment.name.trim().length === 0 || segment.name.length > 100 || Number.isSafeInteger(segment.minutes) === false || segment.minutes < 5 || segment.minutes % 5 !== 0 || segment.minutes > 1440) {
-      throw new Error('区間名と5分単位の時間を設定してください');
+    if (segment === null || typeof segment !== 'object' || typeof segment.name !== 'string' || segment.name.trim().length === 0 || segment.name.length > 100 || Number.isSafeInteger(segment.minutes) === false || segment.minutes < 1 || segment.minutes > 1440) {
+      throw new Error('区間名と1分単位の時間を設定してください');
     }
   }
   if (schedule.reduce((sum, segment) => sum + segment.minutes, 0) > 1440) {
