@@ -12,3 +12,7 @@ button:disabled { opacity: .45; cursor: default; }
 .entry input:first-child { flex: 1; min-width: 100px; }
 .entry input[type=number] { width: 90px; }
 #status { color: #ffce78; min-height: 1.5em; }
+
+.entry-state { min-width: 5em; align-self: center; }
+.entry[data-state=current] { outline: 2px solid #48c78e; border-radius: 8px; }
+.entry[data-state=completed] { opacity: .65; }
