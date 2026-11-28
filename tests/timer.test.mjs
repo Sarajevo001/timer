@@ -49,3 +49,24 @@ test('late tick and total limit', () => {
   assert.equal(timer.tick().elapsed, 600000);
   assert.throws(() => validateSchedule([{name: 'A', minutes: 1440}, {name: 'B', minutes: 5}]));
 });
+
+test('live schedule preserves elapsed and protects completed and running segments', () => {
+  let now = 0;
+  const a = {name: 'A', minutes: 5};
+  const b = {name: 'B', minutes: 10};
+  const timer = new Timer([a, b], () => now);
+  timer.start();
+  now = 360000;
+  assert.equal(timer.tick().index, 1);
+  assert.throws(() => timer.replaceSchedule([{...a, name: 'X'}, b]));
+  assert.throws(() => timer.replaceSchedule([a, {...b, minutes: 15}]));
+  assert.equal(timer.replaceSchedule([a, b, {name: 'C', minutes: 5}]).elapsed, 360000);
+  timer.pause();
+  assert.equal(timer.replaceSchedule([a, {...b, minutes: 15}]).remaining, 840000);
+  now += 60000;
+  assert.equal(timer.tick().elapsed, 360000);
+  timer.start();
+  now += 840000;
+  assert.equal(timer.tick().elapsed, 1200000);
+  assert.equal(timer.state, 'finished');
+});
