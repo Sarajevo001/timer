@@ -92,7 +92,12 @@ function alarm() {
     if (generation === alarmGeneration && 'speechSynthesis' in window) {
       const speech = new SpeechSynthesisUtterance('お時間です');
       speech.lang = 'ja-JP';
-      speech.onend = () => clearTimeout(speechTimeout);
+      speech.onend = () => {
+        if (generation === alarmGeneration) {
+          clearTimeout(speechTimeout);
+          speechTimeout = null;
+        }
+      };
       speech.onerror = () => report(new Error('音声を再生できません'));
       window.speechSynthesis.speak(speech);
       speechTimeout = setTimeout(() => window.speechSynthesis.cancel(), 8000);
@@ -143,6 +148,7 @@ function render(snapshot) {
 function save() {
   const next = Array.from(elements.schedule.children, row => ({name: row.children[0].value.trim(), minutes: Number(row.children[1].value)}));
   validateSchedule(next);
+  render(timer.tick());
   const snapshot = timer.replaceSchedule(next);
   try {
     localStorage.setItem(key, JSON.stringify(next));
@@ -152,7 +158,10 @@ function save() {
   schedule = next;
   return snapshot;
 }
-elements.add.addEventListener('click', () => addRow({name: '', minutes: 5}));
+elements.add.addEventListener('click', () => {
+  addRow({name: '', minutes: 5});
+  render(timer.tick());
+});
 elements.save.addEventListener('click', () => {
   try {
     render(save());
@@ -165,9 +174,7 @@ elements.start.addEventListener('click', async () => {
   starting = true;
   render(timer.tick());
   try {
-    if (timer.state === 'ready') {
-      render(save());
-    }
+    render(save());
     await enableAudio();
     timer.start();
   } catch (error) {
